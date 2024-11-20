@@ -7,3 +7,25 @@
  - Blanc Grégory Vincent - 355539, gregory.blanc@epfl.ch
  - Brasey Michaël - 356228, michael.brasey@epfl.ch
 ```
+## Proposal
+
+### User stories
+
+Jeu de l'oie:
+    As a player, I can roll a die during my turn. After rolling, the player can decide whether to impose a penalty on another player and, if so, choose which player to penalize.
+
+### Requirements
+
+During each turn, the current player rolls a die, which generates a random number between 1 and 6. When a die is rolled, the player then moves forward the corresponding number of box on the board. If the player lands on a special box, the game applies unique effects: landing on a ladder propels the player forward to the end of the ladder, while landing on a hole sends the player backward to its other side.
+
+After the movement is resolved, the player has the option to impose a penalty on another player. If they choose to do so, they can select any opponent to move backward by one box. When the penalty decision is made—or if no penalty is applied—the turn ends, and current player passes the hand to the next player. The game continues until one player reaches box number 50, securing victory and ending the game.
+
+To roll a die, select a player to penalize, or choose not to impose a penalty, there are clickable buttons.
+
+### Roles
+
+Angéline will do the tests, Michaël the backend and Grégory the frontend.
+
+### Mock-ups
+
+![](mockups/app.png)
