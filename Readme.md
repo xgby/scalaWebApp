@@ -28,4 +28,4 @@ Angéline will do the tests, Michaël the backend and Grégory the frontend.
 
 ### Mock-ups
 
-![](mockups/app.png)
+![](mockups/app121.png)
