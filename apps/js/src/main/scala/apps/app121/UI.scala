@@ -15,6 +15,7 @@ import javax.swing.colorchooser.AbstractColorChooserPanel
 @JSExportTopLevel("app121")
 object UI extends WSClientApp:
     def appId: String = "app121"
+    def uiId: String = "html"
 
     def init(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.Element): ClientAppInstance =
         UIInstance(userId, sendMessage, target)
@@ -40,7 +41,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 case Waiting => f"It's $currentPlayer turn!"
                 )),
                 if phase == RollDice then dice() else frag(),
-                if phase == ChoosePenalty then penalty(currentPlayer, positions.values.toList, pawns) else frag(),
+                if phase == ChoosePenalty then penalty(currentPlayer, positions.keys.toList, pawns) else frag(),
                 renderBoard(positions, pawns)
             )
         case Finished(winnerId) => 
@@ -50,13 +51,13 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 f"$winnerId won!"
                 )
             )
-    private val dice() = 
+    def dice() =
         div(
             cls := "dice",
             "🎲",
             onclick := { () => sendEvent(Event.RollDice()) }
         )
-    private val penalty(currentPlayer: UserId, players: List[UserId], pawns) = 
+    def penalty(currentPlayer: UserId, players: List[UserId], pawns: Map[UserId, Pawn]) =
         div(
             cls := "penaltys",
             for

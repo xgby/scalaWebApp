@@ -1,7 +1,7 @@
 package apps
 package app121
 
-import apps.app121.Event.{DiceClicked, SelectionPenalty}
+import apps.app121.Event.{RollDice, SelectionPenalty}
 import apps.app121.State
 
 import cs214.webapp.*
