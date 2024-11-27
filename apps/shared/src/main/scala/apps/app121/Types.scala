@@ -33,7 +33,7 @@ type Case = Int
 type Pawn = String
 
 /** The starting case on the game board. */
-val startCase = 0
+val startCase = 1
 
 /** The ending case on the game board. */
 val endCase = 50
