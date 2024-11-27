@@ -9,7 +9,7 @@ enum Event:
     * @param num
     *   The result of the dice roll.
     */
-  case DiceClicked(num: Int)
+  case RollDice()
 
   /** Event triggered when a penalty needs to be selected.
     *
@@ -25,10 +25,10 @@ enum Penalty:
     * @param id
     *   The identifier of the penalized player.
     */
-  case player(id: UserId)
+  case Player(id: UserId)
 
   /** Indicates that no penalty is applied. */
-  case noOne()
+  case NoOne()
 
 /** Type alias for representing the index of a case on the board. */
 type Case = Int
