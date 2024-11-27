@@ -33,6 +33,9 @@ enum Penalty:
 /** Type alias for representing the index of a case on the board. */
 type Case = Int
 
+/** Type alias for representing the pound of the player. */
+type Pawn = String
+
 /** The starting case on the game board. */
 val startCase = 0
 
@@ -65,7 +68,8 @@ case class State(
     players: Vector[UserId],
     positions: Map[UserId, Case],
     connections: Map[Case, Case],
-    phase: Phase
+    phase: Phase,
+    pawns: Map[UserId, Pawn]
 )
 
 /** Represents the viewable state of the game. */
@@ -79,7 +83,7 @@ enum View:
     * @param positions
     *   The positions of all players on the game board.
     */
-  case Playing(phase: PhaseView, currentPlayer: UserId, positions: Map[UserId, Case])
+  case Playing(phase: PhaseView, currentPlayer: UserId, positions: Map[UserId, Case], pawns: Map[UserId, Pawn])
 
   /** The game has concluded.
     *
