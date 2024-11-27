@@ -4,11 +4,7 @@ import cs214.webapp.UserId
 
 /** Represents the different types of events that can occur during the game. */
 enum Event:
-  /** Event triggered when a user clicks on the dice.
-    *
-    * @param num
-    *   The result of the dice roll.
-    */
+  /** Event triggered when a user clicks on the die.*/
   case RollDice()
 
   /** Event triggered when a penalty needs to be selected.
@@ -33,7 +29,7 @@ enum Penalty:
 /** Type alias for representing the index of a case on the board. */
 type Case = Int
 
-/** Type alias for representing the pound of the player. */
+/** Type alias for representing the pawn of the player. */
 type Pawn = String
 
 /** The starting case on the game board. */
@@ -44,7 +40,7 @@ val endCase = 50
 
 /** Represents the different phases of the game. */
 enum Phase:
-  /** The phase where the dice is rolled randomly. */
+  /** The phase where the die is rolled randomly. */
   case RandomDice
 
   /** The phase where penalties are applied. */
@@ -63,6 +59,8 @@ enum Phase:
   *   A mapping of board cases to their linked cases.
   * @param phase
   *   The current phase of the game.
+  * @param pawns
+  *   A mapping of players to their current pawn colors.
   */
 case class State(
     players: Vector[UserId],
@@ -82,6 +80,9 @@ enum View:
     *   The player whose turn it is.
     * @param positions
     *   The positions of all players on the game board.
+    * @param pawns
+    *   The color of the pawns of all players on the game board.
+    * 
     */
   case Playing(phase: PhaseView, currentPlayer: UserId, positions: Map[UserId, Case], pawns: Map[UserId, Pawn])
 
@@ -94,7 +95,7 @@ enum View:
 
 /** Represents the viewable phases of the game. */
 enum PhaseView:
-  /** The phase where the player rolls the dice. */
+  /** The phase where the player rolls the die. */
   case RollDice
 
   /** The phase where a penalty must be chosen. */
