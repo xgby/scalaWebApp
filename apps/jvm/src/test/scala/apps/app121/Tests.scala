@@ -2,17 +2,131 @@ package apps.app121
 
 import cs214.webapp.*
 import cs214.webapp.utils.WebappSuite
+import scala.util.{Success, Failure}
 
 class Tests extends WebappSuite[Event, State, View]:
-    val sm = Logic() 
+    val sm = Logic()
 
+    /** Projects a given state for each given player and extracts the [[Playing]] view. */
+    def projectPlayingViews(userIds: Seq[UserId])(state: State) = 
+        userIds
+            .map(sm.project(state))
+            .map {
+            case View.Playing(phase, currentPlayer, positions, pawns) =>
+                View.Playing(phase, currentPlayer, positions, pawns)
+            case _ =>
+                fail("Expected Playing state, but got something else")
+      }
+
+     /** Projects the current game view for a specific player. */
+    def projectSinglePlayerView(userId: UserId)(state: State) =
+        val projection = sm.project(state)(userId)
+        projection.assertInstanceOf[View.Playing]  
 
 /// ## Initial state
+    lazy val initState = sm.init(USER_IDS)
+
+    test("Jeu de l'oie: Initial state sets the correct first player"):
+        val views = projectPlayingViews(USER_IDS)(initState)
+        for (view <- views) do{
+            view match{
+                case View.Playing(_, currentPlayer, _, _) =>
+                    assertEquals(currentPlayer, UID0)
+                case _ =>
+                    fail("Expected View.Playing")
+            }
+        }
+
+    test("Jeu de l'oie: Initial state starts all players at the starting case"):
+        val views = projectPlayingViews(USER_IDS)(initState)
+        for (view <- views) do{
+            view match{
+                case View.Playing(_, currentPlayer, positions, _) =>
+                    val playerPosition = positions(currentPlayer)
+                    assertEquals(playerPosition, startCase)
+                case _ =>
+                    fail("Expected View.Playing")
+            }  
+        }
+
+/// ## Playing state
+    def rollDie(state: State, userId: UserId): State =
+        val rollResult = sm.transition(state)(userId, Event.RollDice())
+        rollResult.asInstanceOf[Action.Render[State]].st
+
+    def playEntireGame(initState: State): State =
+        var currentState = initState
+        while (currentState.phase != Phase.Done) do
+            currentState = rollDie(currentState, UID0)  // Use only one player that rolls and moves for simplicity
+        currentState    
+
+    test("Jeu de l'oie: The player should roll the die and move accordingly"):
+        val stateAfterRoll = rollDie(initState, UID0)
+        val newPosition = stateAfterRoll.positions(UID0)
+        // Ensure the position has changed and is within bounds
+        assert(newPosition > startCase && newPosition <= endCase)
+
+    
+    test("Jeu de l'oie: Penalty phase should be triggered if a penalty applies"):
+        val penaltyTry = sm.transition(initState)(UID0, Event.SelectionPenalty(Penalty.Player(UID1)))
+    
+        // Unwrap the Try
+        penaltyTry match {
+            case Success(actions) =>
+                val updatedState = actions.headOption match {
+                    case Some(Action.Render(state)) => state
+                    case _ => fail("Transition did not result in a valid state")
+                }
+
+                // Project the updated state to the player's view (UID0)
+                val view = projectSinglePlayerView(UID0)(updatedState)
+            
+                assertEquals(view.phase, PhaseView.ChoosePenalty)
+
+            case Failure(exception) =>
+                fail("Transition failed")
+        }
+      
+/// ## End game state
+    test("Jeu de l'oie: Game should end when a player reaches the end case"):
+        var currentState = initState
+        while (currentState.phase != Phase.Done) do
+            currentState = rollDie(currentState, UID0)
+        assert(currentState.phase == Phase.Done)
+        assert(currentState.positions.values.exists(_ == endCase))
+
+
+/// ## Additional tests
+    test("Jeu de l'oie: The game should work with different subsets of players"):
+        for
+            n <- 1 to USER_IDS.length
+            c <- USER_IDS.combinations(n)
+            if c.contains(UID0)
+        do
+            playEntireGame(sm.init(Seq(UID0)))
 
 
 /// ## Encoding and decoding
     test("Jeu de l'oie: Different views are not equal"):
         val v1 = View.Finished(UID0)
         val v2 = View.Finished(UID1)
-        assertNotEquals(v1, v2)
-  
+        assertNotEquals(v1, v2) 
+
+    test("Jeu de l'oie: Event wire"):
+        val events = Seq(
+            Event.RollDice(),
+            Event.SelectionPenalty(Penalty.Player(UID0)),
+            Event.SelectionPenalty(Penalty.NoOne())
+        )
+        for event <- events do
+            event.testEventWire
+          
+    test("Jeu de l'oie: View wire"):
+        for
+            n <- 1 to USER_IDS.length
+            userIds = USER_IDS.take(n)
+            s= playEntireGame(sm.init(userIds))
+            u <- userIds
+        yield{
+            sm.project(s)(u).testViewWire
+        }    
