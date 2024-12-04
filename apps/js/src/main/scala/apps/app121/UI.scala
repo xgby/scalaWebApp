@@ -33,11 +33,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                         cls := "game-container",
                         gameMessage(phase, currentPlayer),
                         dice(phase == PhaseView.RollDice),
-                        div(cls := "board-container", renderBoard(positions, pawns)),
-                        renderPenalty(currentPlayer, pawns, phase == PhaseView.ChoosePenalty)
+                        board(positions, pawns),
+                        renderPenalty(currentPlayer, pawns, phase == PhaseView.ChoosePenalty),
+                        currentPlayerDisplay(currentPlayer, pawns)
                     )
                 )
-            case Finished(winnerId) =>  
+            case Finished(winnerId) =>
                 div(
                     cls := "game-container",
                     h1(s"🎉 $winnerId won! 🎉")
@@ -81,36 +82,107 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 )
             )
             else frag()
+        
+    def currentPlayerDisplay(currentPlayer: UserId, pawns: Map[UserId, Pawn]): Frag =
+        div(
+            cls := "current-player",
+            s"Current Player: ${pawns(currentPlayer)}"
+        )
 
-    def renderBoard(positions: Map[UserId, Case], pawns: Map[UserId, Pawn]): Frag =
+    def board(positions: Map[UserId, Case], pawns: Map[UserId, Pawn]): Frag = {
         val casesPerRow = 10
-        // zigza
+
         val rows = (startCase to endCase)
             .grouped(casesPerRow)
             .zipWithIndex
-            .map((cases, rowIndex) =>
+            .map { case (cases, rowIndex) =>
                 val orderedCases = 
-                    if rowIndex % 2 == 0 then cases
+                    if (rowIndex % 2 == 0) cases
                     else cases.reverse
 
                 div(
                     cls := s"row row-$rowIndex",
-                    for
-                        caseNumber <- orderedCases
-                    yield
+                    orderedCases.map { caseNumber =>
                         div(
                             cls := s"cell cell-$caseNumber",
-                            positions.find(_._2 == caseNumber).map((playerId, _) =>
+                            positions.find(_._2 == caseNumber).map { case (playerId, _) =>
                                 div(cls := s"pawn player-$playerId", pawns(playerId))
-                            )
+                            }
                         )
+                    }
                 )
-            )
+            }
+
         div(
             cls := "board",
-            // image
-            frag(rows.toSeq)
+            div(
+            cls := "board-container",
+                img(src:="/../../../../../static/app121.png", cls := "board-image")
+            ),
+            rows.toSeq
         )
+    }
 
 
-// override def css: String = super.css +
+
+
+    override def css: String = super.css +
+        """
+        | .game-container {
+        |     display: flex;
+        |     flex-direction: column;
+        |     align-items: center;
+        |     min-height: 100vh;
+        |     text-align: center;
+        |  }
+        |
+        | .board-container {
+        |     display: flex;
+        |     justify-content: center;
+        |     align-items: center;
+        |     width: 100%;
+        |     height: auto; 
+        | }
+        |
+        | .board-image {
+        |     display: block;
+        |     max-width: 150%;
+        |     height: auto;
+        |     margin-left: auto;
+        |     margin-right: auto;
+        | }
+        |
+        | .dice {
+        |     position: absolute;
+        |     top: 22.6%;
+        |     left: 82.5%;
+        |     display: flex;
+        |     align-items: center;
+        |     background: #f5f5f5;
+        |     border: 2px solid #ccc;
+        |     border-radius: 5px;
+        |     padding: 20px 40px;
+        |     cursor: pointer;
+        |     font-size: 75px;
+        |     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        | }
+        |
+        | .dice:hover {
+        |     background: #eaeaea;
+        | }
+        |
+        | .game-message {
+        |    font-size: 20px;
+        |    font-weight: bold;
+        |    margin-bottom: 20px;
+        |    text-align: center;
+        | }
+        |
+        | .current-player {
+        |    font-size: 18px;
+        |    margin-top: 20px;
+        |    text-align: center;
+        | }
+        """.stripMargin
+
+
