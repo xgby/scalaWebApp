@@ -82,10 +82,6 @@ class Logic extends StateMachine[Event, State, View]:
                                     phase = RandomDice)
                                     )
                                 )
-                        
-
-
-
 
     override def project(state: State)(userId: UserId): View = 
         if(state.phase == Done) then
@@ -127,7 +123,3 @@ class Logic extends StateMachine[Event, State, View]:
                         1
                     else
                         newPosition
-
-        
-        
-

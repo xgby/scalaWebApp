@@ -28,7 +28,7 @@ object Wire extends  AppWire[Event, View]:
                     case "Penalty" => 
                         js("target").str match
                             case "" => SelectionPenalty(NoOne())
-                            case _ => SelectionPenalty(Player(js("targer").str))
+                            case _ => SelectionPenalty(Player(js("target").str))
                     case _ => throw DecodingException(f"Unexpected event: $js")
 
     override object viewFormat extends WireFormat[View]:

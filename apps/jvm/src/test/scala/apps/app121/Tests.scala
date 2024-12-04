@@ -138,4 +138,4 @@ class Tests extends WebappSuite[Event, State, View]:
             u <- userIds
         yield{
             sm.project(s)(u).testViewWire
-        }    
+        }
