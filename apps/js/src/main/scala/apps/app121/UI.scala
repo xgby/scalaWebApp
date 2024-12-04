@@ -65,18 +65,18 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
     def renderPenalty(currentPlayer: UserId, pawns: Map[UserId, Pawn], show :Boolean) =
         if show then
             div(
-                cls := "penalty-buttons",
+                cls := "penalty",
                 frag(
                     pawns.toList.filter(_._1 != currentPlayer).map((player, pawn) =>
                         button(
-                            cls := s"penalty-button-$player",
+                            cls := s"penalty-buttons",
                             pawn,
                             onclick := { () => sendEvent(Event.SelectionPenalty(Penalty.Player(player))) }
                         )
                     )
                 ),
                 button(
-                    cls := "penalty-button no-one",
+                    cls := "penalty-buttons",
                     "No One",
                     onclick := { () => sendEvent(Event.SelectionPenalty(Penalty.NoOne())) }
                 )
@@ -140,17 +140,34 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     text-align: center;
         |  }
         |
-        | .penalty-buttons {
-        |     
+        | .penalty {
+        |     display: flex;
+        |     flex-direction: column;
+        |     align-items: self-end;
+        |     position: absolute;
+        |     top: 193px;
+        |     left: 50%;
+        |     transform: translateX(-563px);
         | }
         |
+        | .penalty-buttons {
+        |     background: #f5f5f5;
+        |     border: 2px solid #ccc;
+        |     border-radius: 5px;
+        |     cursor: pointer;
+        |     padding: 10px;
+        | }
+        |  .penalty-buttons:hover {
+        |     background: #eaeaea;
+        |  }
+        |
         | .board {
-        |    position: relative;
-        |    width: 150%; 
-        |    height: auto;
-        |    display: flex;
-        |    justify-content: center;
-        |    align-items: center;
+        |     position: relative;
+        |     width: 150%; 
+        |     height: auto;
+        |     display: flex;
+        |     justify-content: center;
+        |     align-items: center;
         | }
         |
         | .board-image {
@@ -162,18 +179,18 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         | }
         |
         | .cases-container {
-        |    position: absolute;
-        |    top: 0;
-        |    left: 0;
-        |    width: 100%;
-        |    height: 100%;
-        |    display: grid;
-        |    grid-template-rows: repeat(5, 1fr);
+        |     position: absolute;
+        |     top: 0;
+        |     left: 0;
+        |     width: 100%;
+        |     height: 100%;
+        |     display: grid;
+        |     grid-template-rows: repeat(5, 1fr);
         | }
         |
         | .row {
-        |    display: grid;
-        |    grid-template-columns: repeat(10, 1fr);
+        |     display: grid;
+        |     grid-template-columns: repeat(10, 1fr);
         | }
         |
         |.cell {
