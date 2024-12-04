@@ -69,7 +69,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 frag(
                     pawns.toList.filter(_._1 != currentPlayer).map((player, pawn) =>
                         button(
-                            cls := "penalty-button",
+                            cls := s"penalty-button-$player",
                             pawn,
                             onclick := { () => sendEvent(Event.SelectionPenalty(Penalty.Player(player))) }
                         )
@@ -103,13 +103,13 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                     else cases.reverse
 
                 div(
-                    cls := s"row",
+                    cls := "row",
                     orderedCases.map(caseNumber =>
                         div(
-                            cls := s"cell",
+                            cls := "cell",
                             div(
                                 positions.find(_._2 == caseNumber).map ((playerId, _) =>
-                                    div(cls := s"pawn", pawns(playerId))
+                                    div(cls := "pawn", pawns(playerId))
                                 )
                             )
                         )
@@ -139,6 +139,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     min-height: 100vh;
         |     text-align: center;
         |  }
+        |
+        | .penalty-buttons {
+        |     
+        | }
         |
         | .board {
         |    position: relative;
@@ -191,15 +195,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     left: 50%;
         |     transform: translateX(460px);
         |     margin-left: 20px;
-        |     display: flex;
-        |     align-items: center;
         |     background: #f5f5f5;
         |     border: 2px solid #ccc;
         |     border-radius: 5px;
         |     padding: 20px 40px;
         |     cursor: pointer;
         |     font-size: 75px;
-        |     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
         | }
         |
         | .dice:hover {
