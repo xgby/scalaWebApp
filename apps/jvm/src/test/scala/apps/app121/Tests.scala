@@ -77,7 +77,7 @@ class Tests extends WebappSuite[Event, State, View]:
 
     
     test("Jeu de l'oie: Penalty phase should be triggered if a penalty applies"):
-        val penaltyTry = sm.transition(rollDie(initState,UID0))(UID0, Event.SelectionPenalty(Penalty.Player(UID1)))
+        val penaltyTry = sm.transition(initState)(UID0, Event.RollDice())
     
         // Unwrap the Try
         penaltyTry match {
@@ -89,8 +89,11 @@ class Tests extends WebappSuite[Event, State, View]:
 
                 // Project the updated state to the player's view (UID0)
                 val view = projectSinglePlayerView(UID0)(updatedState)
+                // Project the updated state to the player's view (UID1)
+                val view2 = projectSinglePlayerView(UID1)(updatedState)
             
                 assertEquals(view.phase, PhaseView.ChoosePenalty)
+                assertEquals(view2.phase, PhaseView.Waiting)
 
             case Failure(exception) =>
                 fail("Transition failed in penaltryTry")
