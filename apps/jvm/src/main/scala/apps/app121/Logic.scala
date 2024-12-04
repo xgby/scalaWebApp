@@ -6,11 +6,14 @@ import apps.app121.State
 import apps.app121.Phase.{RandomDice, Penalty, Done}
 import apps.app121.View.{Playing, Finished}
 import apps.app121.PhaseView.{RollDice, ChoosePenalty, Waiting}
+import apps.app121.Penalty.{Player, NoOne}
 
 import cs214.webapp.*
 import cs214.webapp.server.{StateMachine}
 
 import scala.util.{Failure, Success, Try}
+import scala.util.Random
+import scala.annotation.targetName
 
 
 
@@ -26,13 +29,15 @@ class Logic extends StateMachine[Event, State, View]:
 
     val PAWNORDER = List("🟥", "🟧", "🟨","🟩", "🟦", "🟪", "🟫", "⬛",  "⬜")
     val SHORTCUTCONNECTION: Map[Case, Case] = Map(9 -> 11, 13->8, 17->23, 22->18, 27 -> 15, 26-> 34, 30-> 33, 40-> 42, 45-> 39, 49->32)
+    val randomGen = new Random()
+    val MOVEWHENPENALTY:Int = -1;
 
     override val wire = app121.Wire
 
     override def init(clients: Seq[UserId]): State = 
         State(
             clients.to(Vector),
-            clients.map(_ -> 0).toMap,
+            clients.map(_ -> 1).toMap,
             SHORTCUTCONNECTION,
             Phase.RandomDice,
             clients.map(e => e -> PAWNORDER(clients.indexOf(e))).toMap
@@ -40,8 +45,47 @@ class Logic extends StateMachine[Event, State, View]:
 
         
 
-    override def transition(state: State)(userId: UserId, event: Event): Try[Seq[Action[State]]]=
-        ???
+    override def transition(state: State)(userId: UserId, event: Event): Try[Seq[Action[State]]]= 
+        Try:
+            (state.phase, event) match
+                case (Done, _) => throw IllegalMoveException("Game ended")
+                case (RandomDice, SelectionPenalty(targetedPlayer)) => throw IllegalMoveException("You must roll dice, not select a penalty")
+                case (Penalty, Event.RollDice()) => throw IllegalMoveException("You must select a penalty, not roll the dice")
+                case (RandomDice, Event.RollDice()) =>
+                    if(state.players.head != userId) then throw NotYourTurnException()
+                    else
+                        val newPosition = computeNewPosition(
+                            state.positions(userId), 
+                            randomGen.nextInt(6) + 1,
+                            state.positions.filter((u,p) => u!= userId),
+                            state.connections
+                            )
+                        newPosition match
+                            case 50 => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Done)))
+                            case _ => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Penalty)))
+                            
+                case (Penalty, SelectionPenalty(targetedPlayer)) =>
+                    if(state.players.head != userId) then throw NotYourTurnException()
+                    else
+                        targetedPlayer match
+                            case NoOne() => Seq(Render(state.copy(players = state.players.tail:+(state.players.head), phase = RandomDice)))
+                            case Player(targetedPlayerId) =>
+                                val newPosition = computeNewPosition(
+                                    state.positions(targetedPlayerId),
+                                    MOVEWHENPENALTY,
+                                    state.positions.filter((u,p) => u!= targetedPlayerId),
+                                    state.connections
+                                )
+                                Seq(Render(state.copy(
+                                    positions = state.positions + (targetedPlayerId -> newPosition),
+                                    players = state.players.tail:+ state.players.head,
+                                    phase = RandomDice)
+                                    )
+                                )
+                        
+
+
+
 
     override def project(state: State)(userId: UserId): View = 
         if(state.phase == Done) then
@@ -62,6 +106,28 @@ class Logic extends StateMachine[Event, State, View]:
         state.positions.find((u, p) => p == 49) match
             case Some((u,p)) => Some(u)
             case None => None
+    
+    /* 
+        Compute the new position. 
+        The new position can't be the same as another player (We move one more until we get a valid position)
+        If we reach the position 1, we stop to move. If we go beyond the case 50, we go back the remaining number of move
+     */
+    def computeNewPosition(currentPosition: Int, nbCaseToMove: Int, OtherPlayersPositions: Map[UserId, Case], paths:Map[Case, Case] ): Int =
+        val newPosition: Int = currentPosition + nbCaseToMove
+        if(newPosition> 50) then 
+            computeNewPosition(50, 50- newPosition, OtherPlayersPositions, paths)
+        else
+            if(OtherPlayersPositions.exists((u,p) => p == newPosition)) then
+                computeNewPosition(newPosition, 1, OtherPlayersPositions, paths)
+            else
+                if(paths.contains(newPosition)) then
+                    computeNewPosition(paths(newPosition), 0, OtherPlayersPositions, paths)
+                else
+                    if(newPosition<= 1) then
+                        1
+                    else
+                        newPosition
+
         
         
 
