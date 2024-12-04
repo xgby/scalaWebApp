@@ -51,8 +51,17 @@ class Tests extends WebappSuite[Event, State, View]:
 
 /// ## Playing state
     def rollDie(state: State, userId: UserId): State =
-        val rollResult = sm.transition(state)(userId, Event.RollDice())
-        rollResult.asInstanceOf[Action.Render[State]].st
+        sm.transition(state)(userId, Event.RollDice()) match {
+        case Success(actions) => //When the transition has succeed
+            actions.collectFirst { 
+                case Action.Render(updateState) => updateState 
+            }.getOrElse {
+                fail("No valid Action.Render found after rolling the die")
+            }
+
+        case Failure(exception) => //When the transition has failed
+            fail(s"RollDie transition failed")
+        }
 
     def playEntireGame(initState: State): State =
         var currentState = initState
@@ -84,7 +93,7 @@ class Tests extends WebappSuite[Event, State, View]:
                 assertEquals(view.phase, PhaseView.ChoosePenalty)
 
             case Failure(exception) =>
-                fail("Transition failed")
+                fail("Transition failed in penaltryTry")
         }
       
 /// ## End game state
