@@ -87,7 +87,7 @@ class Logic extends StateMachine[Event, State, View]:
         if(state.phase == Done) then
             getWinner(state) match
                 case Some(user) => View.Finished(user)
-                case None => throw new IllegalStateException   
+                case None => throw new IllegalMoveException("No winner but the game is finished")   
         else
             if state.players.head == userId then
                 state.phase match
@@ -99,7 +99,7 @@ class Logic extends StateMachine[Event, State, View]:
 
 
     def getWinner(state: State): Option[UserId] = 
-        state.positions.find((u, p) => p == 49) match
+        state.positions.find((u, p) => p == 50) match
             case Some((u,p)) => Some(u)
             case None => None
     
