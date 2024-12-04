@@ -3,8 +3,9 @@ package app121
 
 import apps.app121.Event.{RollDice, SelectionPenalty}
 import apps.app121.State
-import apps.app121.Phase.*
-import apps.app121.View.*
+import apps.app121.Phase.{RandomDice, Penalty, Done}
+import apps.app121.View.{Playing, Finished}
+import apps.app121.PhaseView.{RollDice, ChoosePenalty, Waiting}
 
 import cs214.webapp.*
 import cs214.webapp.server.{StateMachine}
@@ -24,7 +25,7 @@ class Logic extends StateMachine[Event, State, View]:
     )
 
     val PAWNORDER = List("🟥", "🟧", "🟨","🟩", "🟦", "🟪", "🟫", "⬛",  "⬜")
-    val SHORTCUTCONNECTION: Map[Case, Case] = Map()
+    val SHORTCUTCONNECTION: Map[Case, Case] = Map(9 -> 11, 13->8, 17->23, 22->18, 27 -> 15, 26-> 34, 30-> 33, 40-> 42, 45-> 39, 49->32)
 
     override val wire = app121.Wire
 
@@ -43,4 +44,24 @@ class Logic extends StateMachine[Event, State, View]:
         ???
 
     override def project(state: State)(userId: UserId): View = 
-        ???
+        if(state.phase == Done) then
+            getWinner(state) match
+                case Some(user) => View.Finished(user)
+                case None => throw new IllegalStateException   
+        else
+            if state.players.head == userId then
+                state.phase match
+                    case RandomDice => View.Playing(PhaseView.RollDice, state.players.head, state.positions, state.pawns)
+                    case Penalty => View.Playing(PhaseView.ChoosePenalty, state.players.head, state.positions, state.pawns)
+                    case Done => throw new IllegalStateException()
+            else View.Playing(PhaseView.Waiting, state.players.head, state.positions, state.pawns) 
+            
+
+
+    def getWinner(state: State): Option[UserId] = 
+        state.positions.find((u, p) => p == 49) match
+            case Some((u,p)) => Some(u)
+            case None => None
+        
+        
+
