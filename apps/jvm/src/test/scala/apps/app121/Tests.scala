@@ -77,7 +77,7 @@ class Tests extends WebappSuite[Event, State, View]:
 
     
     test("Jeu de l'oie: Penalty phase should be triggered if a penalty applies"):
-        val penaltyTry = sm.transition(initState)(UID0, Event.SelectionPenalty(Penalty.Player(UID1)))
+        val penaltyTry = sm.transition(rollDie(initState,UID0))(UID0, Event.SelectionPenalty(Penalty.Player(UID1)))
     
         // Unwrap the Try
         penaltyTry match {
