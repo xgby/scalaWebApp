@@ -116,7 +116,6 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                     )
                 )
             )
-
         div(
             cls := "board",
             img(
@@ -159,7 +158,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         | }
         |
         | .cases-container {
-        |    position: absolute; /* Superpose la grille sur l'image */
+        |    position: absolute;
         |    top: 0;
         |    left: 0;
         |    width: 100%;
@@ -170,7 +169,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |
         | .row {
         |    display: grid;
-        |    grid-template-columns: repeat(10, 1fr); /* 10 colonnes */
+        |    grid-template-columns: repeat(10, 1fr);
         | }
         |
         |.cell {
@@ -188,8 +187,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |
         | .dice {
         |     position: absolute;
-        |     top: 22.6%;
-        |     left: 82.5%;
+        |     top: 210px;
+        |     left: 50%;
+        |     transform: translateX(460px);
+        |     margin-left: 20px;
         |     display: flex;
         |     align-items: center;
         |     background: #f5f5f5;
