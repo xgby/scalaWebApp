@@ -94,36 +94,41 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
 
         val rows = (startCase to endCase)
             .grouped(casesPerRow)
+            .toSeq
+            .reverse
             .zipWithIndex
-            .map { case (cases, rowIndex) =>
+            .map((cases, rowIndex) =>
                 val orderedCases = 
                     if (rowIndex % 2 == 0) cases
                     else cases.reverse
 
                 div(
-                    cls := s"row row-$rowIndex",
-                    orderedCases.map { caseNumber =>
+                    cls := s"row",
+                    orderedCases.map(caseNumber =>
                         div(
-                            cls := s"cell cell-$caseNumber",
-                            positions.find(_._2 == caseNumber).map { case (playerId, _) =>
-                                div(cls := s"pawn player-$playerId", pawns(playerId))
-                            }
+                            cls := s"cell",
+                            div(
+                                positions.find(_._2 == caseNumber).map ((playerId, _) =>
+                                    div(cls := s"pawn", pawns(playerId))
+                                )
+                            )
                         )
-                    }
+                    )
                 )
-            }
+            )
 
         div(
             cls := "board",
+            img(
+                cls := "board-image",
+                src:="/../../../../../static/app121.png"
+                ),
             div(
-            cls := "board-container",
-                img(src:="/../../../../../static/app121.png", cls := "board-image")
-            ),
-            rows.toSeq
+                cls := "cases-container",
+                rows.toSeq
+            )
         )
     }
-
-
 
 
     override def css: String = super.css +
@@ -136,20 +141,49 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     text-align: center;
         |  }
         |
-        | .board-container {
-        |     display: flex;
-        |     justify-content: center;
-        |     align-items: center;
-        |     width: 100%;
-        |     height: auto; 
+        | .board {
+        |    position: relative;
+        |    width: 150%; 
+        |    height: auto;
+        |    display: flex;
+        |    justify-content: center;
+        |    align-items: center;
         | }
         |
         | .board-image {
         |     display: block;
-        |     max-width: 150%;
+        |     width: 100%;
         |     height: auto;
-        |     margin-left: auto;
-        |     margin-right: auto;
+        |     margin-left: 0px;
+        |     margin-right: 0px;
+        | }
+        |
+        | .cases-container {
+        |    position: absolute; /* Superpose la grille sur l'image */
+        |    top: 0;
+        |    left: 0;
+        |    width: 100%;
+        |    height: 100%;
+        |    display: grid;
+        |    grid-template-rows: repeat(5, 1fr);
+        | }
+        |
+        | .row {
+        |    display: grid;
+        |    grid-template-columns: repeat(10, 1fr); /* 10 colonnes */
+        | }
+        |
+        |.cell {
+        |     display: flex;
+        |     justify-content: center;
+        |     align-items: center;
+        | }
+        |
+        | .pawn {
+        |     font-size: 40px;
+        |     display: flex;
+        |     justify-content: center;
+        |     align-items: center;
         | }
         |
         | .dice {
@@ -172,16 +206,16 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         | }
         |
         | .game-message {
-        |    font-size: 20px;
-        |    font-weight: bold;
-        |    margin-bottom: 20px;
-        |    text-align: center;
+        |     font-size: 20px;
+        |     font-weight: bold;
+        |     margin-bottom: 20px;
+        |     text-align: center;
         | }
         |
         | .current-player {
-        |    font-size: 18px;
-        |    margin-top: 20px;
-        |    text-align: center;
+        |     font-size: 18px;
+        |     margin-top: 20px;
+        |     text-align: center;
         | }
         """.stripMargin
 
