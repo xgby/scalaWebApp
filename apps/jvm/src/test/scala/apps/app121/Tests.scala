@@ -51,6 +51,18 @@ class Tests extends WebappSuite[Event, State, View]:
 
 /// ## Playing state
     def rollDie(state: State, userId: UserId): State =
+
+        //Check that the view is valid
+        sm.project(state)(userId) match {
+            case View.Playing(PhaseView.RollDice, currentPlayer, _, _) =>
+                if (currentPlayer != userId) {
+                    fail(s"It is not your turn! Current player is $currentPlayer.")
+                }
+            case _ =>
+                fail("The game state is not in a valid View.Playing phase in RollDie")
+        }
+
+        //Check that the transition is correct
         sm.transition(state)(userId, Event.RollDice()) match {
         case Success(actions) => //When the transition has succeed
             actions.collectFirst { 
@@ -60,14 +72,52 @@ class Tests extends WebappSuite[Event, State, View]:
             }
 
         case Failure(exception) => //When the transition has failed
-            fail(s"RollDie transition failed")
+            fail(s"RollDie transition failed for user $userId: ${exception.getMessage}")
         }
 
-    def playEntireGame(initState: State): State =
+    def chooseAPlayerPenalty(state: State, userId: UserId): State =
+
+        //Check that the view is valid
+        sm.project(state)(userId) match {
+            case View.Playing(PhaseView.ChoosePenalty, currentPlayer, _, _) =>
+                if (currentPlayer != userId) {
+                    fail(s"It is not your turn! Current player is $currentPlayer.")
+                }
+            case _ =>
+                fail("The game state is not in a valid View.Playing phase in choose a Player a Penalty")
+        }
+
+        //Check that the transition is correct
+        sm.transition(state)(userId, Event.SelectionPenalty(Penalty.NoOne())) match {
+        case Success(actions) => //When the transition has succeed
+            actions.collectFirst { 
+                case Action.Render(updateState) => updateState 
+            }.getOrElse {
+                fail("No valid Action.Render found after choosing a penalty")
+            }
+
+        case Failure(exception) => //When the transition has failed
+            fail(s"SelectionPenalty transition failed for user $userId: ${exception.getMessage}")
+        }    
+
+    def playEntireGame(initState: State,userId: UserId): State =
         var currentState = initState
-        while (currentState.phase != Phase.Done) do
-            currentState = rollDie(currentState, UID0)  // Use only one player that rolls and moves for simplicity
-        currentState    
+    
+        while (currentState.phase != Phase.Done) {
+            currentState.phase match {
+                case Phase.RandomDice =>
+                    // Roll the dice if the game is in the RandomDice phase
+                    currentState = rollDie(currentState, userId)
+                
+                case Phase.Penalty =>
+                    // Choose the penalty if the game is in the Penalty phase
+                    currentState = chooseAPlayerPenalty(currentState, userId)
+            
+                case _ =>
+                    fail(s"Unexpected phase: ${currentState.phase}")
+            }
+        }
+        currentState
 
     test("Jeu de l'oie: The player should roll the die and move accordingly"):
         val stateAfterRoll = rollDie(initState, UID0)
@@ -101,11 +151,10 @@ class Tests extends WebappSuite[Event, State, View]:
       
 /// ## End game state
     test("Jeu de l'oie: Game should end when a player reaches the end case"):
-        var currentState = initState
-        while (currentState.phase != Phase.Done) do
-            currentState = rollDie(currentState, UID0)
-        assert(currentState.phase == Phase.Done)
-        assert(currentState.positions.values.exists(_ == endCase))
+        val finalState = playEntireGame(initState, UID0)
+
+        assert(finalState.phase == Phase.Done)
+        assert(finalState.positions(UID0) == endCase)
 
 
 /// ## Additional tests
@@ -115,7 +164,7 @@ class Tests extends WebappSuite[Event, State, View]:
             c <- USER_IDS.combinations(n)
             if c.contains(UID0)
         do
-            playEntireGame(sm.init(Seq(UID0)))
+            playEntireGame(sm.init(Seq(UID0)),UID0)
 
 
 /// ## Encoding and decoding
@@ -137,7 +186,7 @@ class Tests extends WebappSuite[Event, State, View]:
         for
             n <- 1 to USER_IDS.length
             userIds = USER_IDS.take(n)
-            s= playEntireGame(sm.init(userIds))
+            s= playEntireGame(sm.init(userIds),UID0)
             u <- userIds
         yield{
             sm.project(s)(u).testViewWire
