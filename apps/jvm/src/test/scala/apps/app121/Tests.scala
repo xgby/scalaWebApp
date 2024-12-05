@@ -25,6 +25,7 @@ class Tests extends WebappSuite[Event, State, View]:
 
 /// ## Initial state
     lazy val initState = sm.init(USER_IDS)
+    lazy val initStateOnePlayer = sm.init(Seq(UID0))
 
     test("Jeu de l'oie: Initial state sets the correct first player"):
         val views = projectPlayingViews(USER_IDS)(initState)
@@ -151,7 +152,7 @@ class Tests extends WebappSuite[Event, State, View]:
       
 /// ## End game state
     test("Jeu de l'oie: Game should end when a player reaches the end case"):
-        val finalState = playEntireGame(initState, UID0)
+        val finalState = playEntireGame(initStateOnePlayer, UID0)
 
         assert(finalState.phase == Phase.Done)
         assert(finalState.positions(UID0) == endCase)
@@ -186,8 +187,11 @@ class Tests extends WebappSuite[Event, State, View]:
         for
             n <- 1 to USER_IDS.length
             userIds = USER_IDS.take(n)
-            s= playEntireGame(sm.init(userIds),UID0)
-            u <- userIds
         yield{
-            sm.project(s)(u).testViewWire
+            for 
+                u <- userIds 
+            yield{
+                val s = playEntireGame(sm.init(Seq(u)), u)
+                sm.project(s)(u).testViewWire
+            }
         }
