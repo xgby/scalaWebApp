@@ -68,9 +68,7 @@ class Tests extends WebappSuite[Event, State, View]:
         case Success(actions) => //When the transition has succeed
             actions.collectFirst { 
                 case Action.Render(updateState) => updateState 
-            }.getOrElse {
-                fail("No valid Action.Render found after rolling the die")
-            }
+            }.getOrElse {fail("No valid Action.Render found after rolling the die")}
 
         case Failure(exception) => //When the transition has failed
             fail(s"RollDie transition failed for user $userId: ${exception.getMessage}")
@@ -93,9 +91,7 @@ class Tests extends WebappSuite[Event, State, View]:
         case Success(actions) => //When the transition has succeed
             actions.collectFirst { 
                 case Action.Render(updateState) => updateState 
-            }.getOrElse {
-                fail("No valid Action.Render found after choosing a penalty")
-            }
+            }.getOrElse {fail("No valid Action.Render found after choosing a penalty")}
 
         case Failure(exception) => //When the transition has failed
             fail(s"SelectionPenalty transition failed for user $userId: ${exception.getMessage}")
@@ -127,16 +123,15 @@ class Tests extends WebappSuite[Event, State, View]:
         assert(newPosition > startCase && newPosition <= endCase)
 
     
-    test("Jeu de l'oie: Penalty phase should be triggered if a penalty applies"):
-        val penaltyTry = sm.transition(initState)(UID0, Event.RollDice())
+    test("Jeu de l'oie: Penalty phase should be triggered after a roll dice event"):
+        val rollDieTry = sm.transition(initState)(UID0, Event.RollDice())
     
         // Unwrap the Try
-        penaltyTry match {
+        rollDieTry match {
             case Success(actions) =>
-                val updatedState = actions.headOption match {
-                    case Some(Action.Render(state)) => state
-                    case _ => fail("Transition did not result in a valid state")
-                }
+                val updatedState = actions.collectFirst {
+                    case Action.Render(state) => state
+                }.getOrElse {fail("Transition did not result in a valid state")}
 
                 // Project the updated state to the player's view (UID0)
                 val view = projectSinglePlayerView(UID0)(updatedState)
@@ -147,8 +142,44 @@ class Tests extends WebappSuite[Event, State, View]:
                 assertEquals(view2.phase, PhaseView.Waiting)
 
             case Failure(exception) =>
-                fail("Transition failed in penaltryTry")
+                fail("Transition failed in rollDieTry")
         }
+
+    test("Jeu de l'oie: RollDice phase should be triggered after a penalty event"):
+        //the first Event is Roll a die
+        val firstRoll =  sm.transition(initState)(UID0, Event.RollDice())
+    
+        // Unwrap the Try
+        firstRoll match {
+            case Success(actions) =>
+                val rollState = actions.collectFirst {
+                    case Action.Render(state) => state
+                }.getOrElse {fail("Transition did not result in a valid state")}
+        
+                //the second event is appling a penalty
+                val penaltyTry = sm.transition(rollState)(UID0, Event.SelectionPenalty(Penalty.Player(UID1)))        
+
+                // Unwrap the Try
+                penaltyTry match {
+                    case Success(actions) =>
+                        val updatedState = actions.collectFirst {
+                            case Action.Render(state) => state
+                        }.getOrElse {fail("Transition did not result in a valid state")}
+
+                        // Project the updated state to the player's view (UID0)
+                        val view = projectSinglePlayerView(UID0)(updatedState)
+                        // Project the updated state to the player's view (UID1)
+                        val view2 = projectSinglePlayerView(UID1)(updatedState)
+            
+                        assertEquals(view.phase, PhaseView.Waiting)
+                        assertEquals(view2.phase, PhaseView.RollDice)
+
+                    case Failure(exception) =>
+                        fail("Transition failed in penaltryTry")
+                }
+            case Failure(exception) =>
+                fail("Transition failed in firstRoll")    
+        }    
       
 /// ## End game state
     test("Jeu de l'oie: Game should end when a player reaches the end case"):
