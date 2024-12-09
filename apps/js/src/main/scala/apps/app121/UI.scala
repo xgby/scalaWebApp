@@ -38,11 +38,28 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                         currentPlayerDisplay(currentPlayer, pawns)
                     )
                 )
-            case Finished(winnerId) =>
-                div(
-                    cls := "game-container",
-                    h1(s"🎉 $winnerId won! 🎉")
+            case Finished(winnerId) => end(winnerId == userId, winnerId)
+
+    
+    def end(win: Boolean, winner: UserId): Frag =
+        if win then 
+            div(
+                cls := "game-container",
+                h1("🎉 You win! 🎉"),
+                img(
+                    cls := "win-image",
+                    src:="/../../../../../static/win.png"
                 )
+            )
+        else
+            div(
+                cls := "game-container",
+                h1(s"$winner has won!🫡 You loose.😭"),
+                img(
+                    cls := "win-image",
+                    src:="/../../../../../static/loose.png"
+                )
+            )
 
     def gameMessage(phase: PhaseView, currentPlayer: UserId): Frag =
         div(
@@ -139,6 +156,14 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     min-height: 100vh;
         |     text-align: center;
         |  }
+        |
+        |  .win-image {
+        |     display: block;
+        |     width: 150%;
+        |     height: auto;
+        |     margin-left: 0px;
+        |     margin-right: 0px;
+        | }
         |
         | .penalty {
         |     display: flex;
