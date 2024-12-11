@@ -298,7 +298,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         | }
         |
         | .current-player {
-        |     font-size: 18px;
+        |     font-size: 30px;
         |     margin-top: 20px;
         |     text-align: center;
         | }
