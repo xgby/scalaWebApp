@@ -45,7 +45,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         div(
             cls := "mapPlayers",
             for
-                (user, pawn) <- pawns.toList.sortBy(_._1)
+                (user, pawn) <- pawns.toList.sortBy(_._2)
             yield
                 div(
                     cls := "player",
@@ -106,13 +106,15 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
             div(
                 cls := "penalty",
                 frag(
-                    pawns.toList.filter(_._1 != currentPlayer).map((player, pawn) =>
+                    for 
+                        (player, pawn) <- pawns.toList.sortBy(_._2)
+                        if player != currentPlayer
+                    yield
                         button(
                             cls := s"penalty-buttons",
                             pawn,
                             onclick := { () => sendEvent(Event.SelectionPenalty(Penalty.Player(player))) }
                         )
-                    )
                 ),
                 button(
                     cls := "penalty-buttons",
