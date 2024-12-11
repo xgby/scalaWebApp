@@ -204,9 +204,10 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     flex-direction: column;
         |     align-items: self-end;
         |     position: absolute;
-        |     top: 193px;
-        |     left: 50%;
-        |     transform: translateX(-563px);
+        |     top: 207px;
+        |     right: 50%;
+        |     transform: translateX(-460px);
+        |     margin-right: 15px;
         | }
         |
         | .penalty-buttons {
@@ -215,6 +216,8 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     border-radius: 5px;
         |     cursor: pointer;
         |     padding: 10px;
+        |     margin: 5px;
+        |     font-size: 29px;
         | }
         |  .penalty-buttons:hover {
         |     background: #eaeaea;
