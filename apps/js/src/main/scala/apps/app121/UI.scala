@@ -83,7 +83,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         else if (phaseNumDice) then
             div(
                 cls := "showDice",
-                h1(s"Die: $lastDiceRoll"),
+                h1(s"Dice result: $lastDiceRoll"),
             )
         else frag()
 
