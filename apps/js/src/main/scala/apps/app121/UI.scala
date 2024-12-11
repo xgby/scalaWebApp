@@ -42,17 +42,17 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
             case Finished(winnerId) => end(winnerId == userId, winnerId)
     
     def listPlayers(pawns: Map[UserId, Pawn]) =
-        val pawnsListSorted = pawns.toList.sortBy(_._1)
-        p(
+        div(
             cls := "mapPlayers",
             for
-                (user, pawn) <- pawnsListSorted
+                (user, pawn) <- pawns.toList.sortBy(_._1)
             yield
                 div(
                     cls := "player",
                     pawn + " => " + user
                 )
         )
+
 
     
     def end(win: Boolean, winner: UserId): Frag =
@@ -178,16 +178,22 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     min-height: 100vh;
         |     text-align: center;
         |  }
+        |
         |  .mapPlayers {
-        |     position: absolute;
-        |     bottom: 94px;
-        |     left: 50%;
-        |     transform: translateX(460px);
-        |     margin-left: 20px;
+        |    position: absolute;
+        |    display: flex;
+        |    left: 50%;
+        |    transform: translateX(460px);
+        |    margin-left: 20px;
+        |    margin-bottom: 0px;
+        |    height: 420px;
+        |    top: 433px;
+        |    flex-direction: column;
+        |    justify-content: end;
         | }
         |
         |  .player {
-        |     justify-self: start;
+        |     align-self: start;
         |     font-size: 33.5px;
         |   }
         |
