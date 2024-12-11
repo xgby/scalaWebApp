@@ -80,7 +80,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 "🎲",
                 onclick := { () => sendEvent(Event.RollDice()) }
             )
-        else if (phaseNumDice && 0 <= lastDiceRoll && lastDiceRoll <= 6) then
+        else if (phaseNumDice) then
             div(
                 cls := "showDice",
                 h1(s"Die: $lastDiceRoll"),
