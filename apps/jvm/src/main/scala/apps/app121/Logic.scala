@@ -64,7 +64,7 @@ class Logic extends StateMachine[Event, State, View]:
                             )
                         newPosition match
                             case 50 => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Done, lastDiceRoll = diceRoll)))
-                            case _ => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Penalty)))
+                            case _ => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Penalty, lastDiceRoll = diceRoll)))
                             
                 case (Penalty, SelectionPenalty(targetedPlayer)) =>
                     if(state.players.head != userId) then throw NotYourTurnException()
