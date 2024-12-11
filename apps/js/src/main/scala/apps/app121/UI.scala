@@ -35,10 +35,24 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                         dice(phase, lastDiceRoll),
                         board(positions, pawns),
                         renderPenalty(currentPlayer, pawns, phase == PhaseView.ChoosePenalty),
-                        currentPlayerDisplay(currentPlayer, pawns)
+                        currentPlayerDisplay(currentPlayer, pawns),
+                        listPlayers(pawns)
                     )
                 )
             case Finished(winnerId) => end(winnerId == userId, winnerId)
+    
+    def listPlayers(pawns: Map[UserId, Pawn]) =
+        val pawnsListSorted = pawns.toList.sortBy(_._1)
+        p(
+            cls := "mapPlayers",
+            for
+                (user, pawn) <- pawnsListSorted
+            yield
+                div(
+                    cls := "player",
+                    pawn + " => " + user
+                )
+        )
 
     
     def end(win: Boolean, winner: UserId): Frag =
@@ -164,6 +178,18 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     min-height: 100vh;
         |     text-align: center;
         |  }
+        |  .mapPlayers {
+        |     position: absolute;
+        |     bottom: 94px;
+        |     left: 50%;
+        |     transform: translateX(460px);
+        |     margin-left: 20px;
+        | }
+        |
+        |  .player {
+        |     justify-self: start;
+        |     font-size: 33.5px;
+        |   }
         |
         |  .win-image {
         |     display: block;
