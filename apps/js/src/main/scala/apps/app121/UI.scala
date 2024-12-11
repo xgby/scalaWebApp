@@ -27,12 +27,12 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
 
     override def render(userId: UserId, view: View): Frag =
         view match
-            case Playing(phase, currentPlayer, positions, pawns) =>
+            case Playing(phase, currentPlayer, positions, pawns, lastDiceRoll) =>
                 frag(
                     div(
                         cls := "game-container",
                         gameMessage(phase, currentPlayer),
-                        dice(phase == PhaseView.RollDice),
+                        dice(phase, lastDiceRoll),
                         board(positions, pawns),
                         renderPenalty(currentPlayer, pawns, phase == PhaseView.ChoosePenalty),
                         currentPlayerDisplay(currentPlayer, pawns)
@@ -67,15 +67,23 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
             phase match
                 case RollDice => "It's your turn! Roll the dice."
                 case ChoosePenalty => "Choose which opponent to penalize."
-                case Waiting => s"It's $currentPlayer's turn!"
+                case WaitingDiceRolling | WaitingPenaltyChoice => s"It's $currentPlayer's turn!"
+
         )
 
-    def dice(show :Boolean) =
-        if show then
+    def dice(phase :PhaseView, lastDiceRoll: Int) =
+        val phaseDice = phase == PhaseView.RollDice
+        val phaseNumDice = phase == PhaseView.ChoosePenalty || phase == PhaseView.WaitingPenaltyChoice
+        if phaseDice then
             div(
                 cls := "dice",
                 "🎲",
                 onclick := { () => sendEvent(Event.RollDice()) }
+            )
+        else if (phaseNumDice && 0 <= lastDiceRoll && lastDiceRoll <= 6) then
+            div(
+                cls := "showDice",
+                h1(s"Die: $lastDiceRoll"),
             )
         else frag()
 
@@ -218,7 +226,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     grid-template-columns: repeat(10, 1fr);
         | }
         |
-        |.cell {
+        | .cell {
         |     display: flex;
         |     justify-content: center;
         |     align-items: center;
@@ -229,6 +237,13 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         |     display: flex;
         |     justify-content: center;
         |     align-items: center;
+        | }
+        | .showDice {
+        |     position: absolute;
+        |     top: 186px;
+        |     left: 50%;
+        |     transform: translateX(460px);
+        |     margin-left: 20px;
         | }
         |
         | .dice {
