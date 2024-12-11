@@ -12,8 +12,8 @@ class Tests extends WebappSuite[Event, State, View]:
         userIds
             .map(sm.project(state))
             .map {
-            case View.Playing(phase, currentPlayer, positions, pawns) =>
-                View.Playing(phase, currentPlayer, positions, pawns)
+            case View.Playing(phase, currentPlayer, positions, pawns, lastDiceRoll) =>
+                View.Playing(phase, currentPlayer, positions, pawns, lastDiceRoll)
             case _ =>
                 fail("Expected Playing state, but got something else")
       }
@@ -31,7 +31,7 @@ class Tests extends WebappSuite[Event, State, View]:
         val views = projectPlayingViews(USER_IDS)(initState)
         for (view <- views) do{
             view match{
-                case View.Playing(_, currentPlayer, _, _) =>
+                case View.Playing(_, currentPlayer, _, _, _) =>
                     assertEquals(currentPlayer, UID0)
                 case _ =>
                     fail("Expected View.Playing")
@@ -42,7 +42,7 @@ class Tests extends WebappSuite[Event, State, View]:
         val views = projectPlayingViews(USER_IDS)(initState)
         for (view <- views) do{
             view match{
-                case View.Playing(_, currentPlayer, positions, _) =>
+                case View.Playing(_, currentPlayer, positions, _, _) =>
                     val playerPosition = positions(currentPlayer)
                     assertEquals(playerPosition, startCase)
                 case _ =>
@@ -55,7 +55,7 @@ class Tests extends WebappSuite[Event, State, View]:
 
         //Check that the view is valid
         sm.project(state)(userId) match {
-            case View.Playing(PhaseView.RollDice, currentPlayer, _, _) =>
+            case View.Playing(PhaseView.RollDice, currentPlayer, _, _, _) =>
                 if (currentPlayer != userId) {
                     fail(s"It is not your turn! Current player is $currentPlayer.")
                 }
@@ -78,7 +78,7 @@ class Tests extends WebappSuite[Event, State, View]:
 
         //Check that the view is valid
         sm.project(state)(userId) match {
-            case View.Playing(PhaseView.ChoosePenalty, currentPlayer, _, _) =>
+            case View.Playing(PhaseView.ChoosePenalty, currentPlayer, _, _, _) =>
                 if (currentPlayer != userId) {
                     fail(s"It is not your turn! Current player is $currentPlayer.")
                 }
@@ -139,7 +139,7 @@ class Tests extends WebappSuite[Event, State, View]:
                 val view2 = projectSinglePlayerView(UID1)(updatedState)
             
                 assertEquals(view.phase, PhaseView.ChoosePenalty)
-                assertEquals(view2.phase, PhaseView.Waiting)
+                assertEquals(view2.phase, PhaseView.WaitingPenaltyChoice)
 
             case Failure(exception) =>
                 fail("Transition failed in rollDieTry")
@@ -171,7 +171,7 @@ class Tests extends WebappSuite[Event, State, View]:
                         // Project the updated state to the player's view (UID1)
                         val view2 = projectSinglePlayerView(UID1)(updatedState)
             
-                        assertEquals(view.phase, PhaseView.Waiting)
+                        assertEquals(view.phase, PhaseView.WaitingDiceRolling)
                         assertEquals(view2.phase, PhaseView.RollDice)
 
                     case Failure(exception) =>
