@@ -122,7 +122,9 @@ class Logic extends StateMachine[Event, State, View]:
             computeNewPosition(50, 50- newPosition, OtherPlayersPositions, paths)
         else
             if(OtherPlayersPositions.exists((u,p) => p == newPosition)) then
-                computeNewPosition(newPosition, 1, OtherPlayersPositions, paths)
+                if(nbCaseToMove >= 0)  then 
+                    computeNewPosition(newPosition, 1, OtherPlayersPositions, paths)
+                else computeNewPosition(newPosition, -1, OtherPlayersPositions, paths)
             else
                 if(paths.contains(newPosition)) then
                     computeNewPosition(paths(newPosition), 0, OtherPlayersPositions, paths)
