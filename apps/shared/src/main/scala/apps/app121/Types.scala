@@ -67,7 +67,8 @@ case class State(
     positions: Map[UserId, Case],
     connections: Map[Case, Case],
     phase: Phase,
-    pawns: Map[UserId, Pawn]
+    pawns: Map[UserId, Pawn],
+    lastDiceRoll: Int
 )
 
 /** Represents the viewable state of the game. */
@@ -84,7 +85,7 @@ enum View:
     *   The color of the pawns of all players on the game board.
     * 
     */
-  case Playing(phase: PhaseView, currentPlayer: UserId, positions: Map[UserId, Case], pawns: Map[UserId, Pawn])
+  case Playing(phase: PhaseView, currentPlayer: UserId, positions: Map[UserId, Case], pawns: Map[UserId, Pawn], lastDiceRoll: Int)
 
   /** The game has concluded.
     *
@@ -101,5 +102,8 @@ enum PhaseView:
   /** The phase where a penalty must be chosen. */
   case ChoosePenalty
 
-  /** The phase where another player's turn is in progress, and we are waiting. */
-  case Waiting
+  /** The phase whene another player's turn is in progress, and it must roll the dice */
+  case WaitingDiceRolling
+
+  /** The phase when another player see the dice roll result and wait the choice of the penalty*/
+  case WaitingPenaltyChoice

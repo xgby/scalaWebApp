@@ -37,13 +37,14 @@ object Wire extends  AppWire[Event, View]:
 
         override def encode(view: View): Value = 
            view match
-            case Playing(phase, currentPlayer, positions, pawns) =>
+            case Playing(phase, currentPlayer, positions, pawns, lastDiceRoll) =>
                 Obj(
                     "type"-> "Playing",
                     "phase" -> PhaseViewFormat.encode(phase),
                     "currentPlayer" -> currentPlayer,
                     "positions" -> positionWire.encode(positions),
-                    "pawns" -> pawnWire.encode(pawns)
+                    "pawns" -> pawnWire.encode(pawns),
+                    "lastDiceRoll" -> lastDiceRoll
                 )
 
             case Finished(winnerId) => Obj("type" -> "Finished", "winnerId" -> winnerId)
@@ -57,7 +58,8 @@ object Wire extends  AppWire[Event, View]:
                             PhaseViewFormat.decode(js("phase")).get,
                             currentPlayer = js("currentPlayer").str,
                             positionWire.decode(js("positions")).get,
-                            pawnWire.decode(js("pawns")).get
+                            pawnWire.decode(js("pawns")).get,
+                            lastDiceRoll = js("lastDiceRoll").num.toInt
                         )
                     case "Finished" =>
                         Finished(js("winnerId").str)
@@ -70,7 +72,8 @@ object Wire extends  AppWire[Event, View]:
             phaseView match
                 case RollDice => Obj("type" -> "RollDice")
                 case ChoosePenalty => Obj("type" -> "ChoosePenalty")
-                case Waiting => Obj("type" -> "Waiting")
+                case WaitingDiceRolling => Obj("type" -> "WaitingDiceRolling")
+                case WaitingPenaltyChoice => Obj("type" -> "WaitingPenaltyChoice")
             
 
         override def decode(js: Value): Try[PhaseView]= 
@@ -78,7 +81,8 @@ object Wire extends  AppWire[Event, View]:
                 js("type").str match
                     case "RollDice" => PhaseView.RollDice
                     case "ChoosePenalty" => PhaseView.ChoosePenalty
-                    case "Waiting" => PhaseView.Waiting
+                    case "WaitingDiceRolling" => PhaseView.WaitingDiceRolling
+                    case "WaitingPenaltyChoice" => PhaseView.WaitingPenaltyChoice
                     case _ => throw DecodingException(f"Unexpected phase view $js")
 
 

@@ -5,7 +5,7 @@ import apps.app121.Event.{RollDice, SelectionPenalty}
 import apps.app121.State
 import apps.app121.Phase.{RandomDice, Penalty, Done}
 import apps.app121.View.{Playing, Finished}
-import apps.app121.PhaseView.{RollDice, ChoosePenalty, Waiting}
+import apps.app121.PhaseView.{RollDice, ChoosePenalty, WaitingDiceRolling, WaitingPenaltyChoice}
 import apps.app121.Penalty.{Player, NoOne}
 
 import cs214.webapp.*
@@ -40,7 +40,8 @@ class Logic extends StateMachine[Event, State, View]:
             clients.map(_ -> 1).toMap,
             SHORTCUTCONNECTION,
             Phase.RandomDice,
-            clients.map(e => e -> PAWNORDER(clients.indexOf(e))).toMap
+            clients.map(e => e -> PAWNORDER(clients.indexOf(e))).toMap,
+            0
         )
 
         
@@ -54,14 +55,15 @@ class Logic extends StateMachine[Event, State, View]:
                 case (RandomDice, Event.RollDice()) =>
                     if(state.players.head != userId) then throw NotYourTurnException()
                     else
+                        val diceRoll = randomGen.nextInt(6) + 1
                         val newPosition = computeNewPosition(
                             state.positions(userId), 
-                            randomGen.nextInt(6) + 1,
+                            diceRoll,
                             state.positions.filter((u,p) => u!= userId),
                             state.connections
                             )
                         newPosition match
-                            case 50 => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Done)))
+                            case 50 => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Done, lastDiceRoll = diceRoll)))
                             case _ => Seq(Render(state.copy(positions = state.positions + (userId -> newPosition), phase = Penalty)))
                             
                 case (Penalty, SelectionPenalty(targetedPlayer)) =>
@@ -91,10 +93,16 @@ class Logic extends StateMachine[Event, State, View]:
         else
             if state.players.head == userId then
                 state.phase match
-                    case RandomDice => View.Playing(PhaseView.RollDice, state.players.head, state.positions, state.pawns)
-                    case Penalty => View.Playing(PhaseView.ChoosePenalty, state.players.head, state.positions, state.pawns)
+                    case RandomDice => View.Playing(PhaseView.RollDice, state.players.head, state.positions, state.pawns, state.lastDiceRoll)
+                    case Penalty => View.Playing(PhaseView.ChoosePenalty, state.players.head, state.positions, state.pawns, state.lastDiceRoll)
                     case Done => throw new IllegalStateException()
-            else View.Playing(PhaseView.Waiting, state.players.head, state.positions, state.pawns) 
+            else 
+                state.phase match
+                    case RandomDice => View.Playing(PhaseView.WaitingDiceRolling, state.players.head, state.positions, state.pawns, state.lastDiceRoll)
+                    case Penalty => View.Playing(PhaseView.WaitingPenaltyChoice, state.players.head, state.positions, state.pawns, state.lastDiceRoll)
+                    case Done => throw new IllegalStateException()
+                
+                
             
 
 
