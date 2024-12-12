@@ -27,7 +27,7 @@ class Logic extends StateMachine[Event, State, View]:
         year = 2024
     )
 
-    val PAWNORDER = List("🟥", "🟧", "🟨","🟩", "🟦", "🟪", "🟫", "⬛",  "⬜")
+    val PAWNORDER = List("🟪","🟥", "🟩","🟦","🟨","⬛","🟧","⬜", "🟫")
     val SHORTCUTCONNECTION: Map[Case, Case] = Map(9 -> 11, 13->8, 17->23, 22->18, 27 -> 15, 26-> 34, 30-> 33, 40-> 42, 45-> 39, 49->32)
     val randomGen = new Random()
     val MOVEWHENPENALTY:Int = -1;
@@ -35,6 +35,7 @@ class Logic extends StateMachine[Event, State, View]:
     override val wire = app121.Wire
 
     override def init(clients: Seq[UserId]): State = 
+        require(clients.size <= PAWNORDER.size, "There are too many players, you can have maximum 9 players")
         State(
             clients.to(Vector),
             clients.map(_ -> 1).toMap,
@@ -117,6 +118,9 @@ class Logic extends StateMachine[Event, State, View]:
         If we reach the position 1, we stop to move. If we go beyond the case 50, we go back the remaining number of move
      */
     def computeNewPosition(currentPosition: Int, nbCaseToMove: Int, OtherPlayersPositions: Map[UserId, Case], paths:Map[Case, Case] ): Int =
+        {
+        require(currentPosition >=1 && currentPosition <= 50)
+        require(nbCaseToMove >= (-6) && nbCaseToMove <=6)
         val newPosition: Int = currentPosition + nbCaseToMove
         if(newPosition> 50) then 
             computeNewPosition(50, 50- newPosition, OtherPlayersPositions, paths)
@@ -133,3 +137,4 @@ class Logic extends StateMachine[Event, State, View]:
                         1
                     else
                         newPosition
+        }.ensuring(newPosition => newPosition>=1 && newPosition <=50)
