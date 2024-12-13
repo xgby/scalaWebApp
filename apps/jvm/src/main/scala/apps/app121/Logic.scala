@@ -116,25 +116,32 @@ class Logic extends StateMachine[Event, State, View]:
         Compute the new position. 
         The new position can't be the same as another player (We move one more until we get a valid position)
         If we reach the position 1, we stop to move. If we go beyond the case 50, we go back the remaining number of move
+        If we enter into a cycle, we put the player to the highest case in the cycle + 1
      */
     def computeNewPosition(currentPosition: Int, nbCaseToMove: Int, OtherPlayersPositions: Map[UserId, Case], paths:Map[Case, Case] ): Int =
         {
         require(currentPosition >=1 && currentPosition <= 50)
         require(nbCaseToMove >= (-6) && nbCaseToMove <=6)
-        val newPosition: Int = currentPosition + nbCaseToMove
-        if(newPosition> 50) then 
-            computeNewPosition(50, 50- newPosition, OtherPlayersPositions, paths)
-        else
-            if(OtherPlayersPositions.exists((u,p) => p == newPosition)) then
-                if(nbCaseToMove >= 0)  then 
-                    computeNewPosition(newPosition, 1, OtherPlayersPositions, paths)
-                else computeNewPosition(newPosition, -1, OtherPlayersPositions, paths)
+        def computeNewPositionRecur(currentPositionRecur: Int, nbCaseToMoveRecur: Int, alreadyVisitedPosition: List[Case]): Int = 
+            val newPosition: Int = currentPositionRecur + nbCaseToMoveRecur
+            //Check if we are in a cycle
+            if (alreadyVisitedPosition.contains(newPosition)) then computeNewPositionRecur(alreadyVisitedPosition.max() + 1, 0, List.empty)
             else
-                if(paths.contains(newPosition)) then
-                    computeNewPosition(paths(newPosition), 0, OtherPlayersPositions, paths)
+                val alreadyVisitedPositionUpdated = newPosition :: alreadyVisitedPosition
+                if(newPosition> 50) then 
+                    computeNewPositionRecur(50, 50- newPosition, alreadyVisitedPositionUpdated)
                 else
-                    if(newPosition<= 1) then
-                        1
+                    if(OtherPlayersPositions.exists((u,p) => p == newPosition)) then
+                        if(nbCaseToMove >= 0)  then 
+                            computeNewPositionRecur(newPosition, 1, alreadyVisitedPositionUpdated)
+                        else computeNewPositionRecur(newPosition, -1, alreadyVisitedPositionUpdated)
                     else
-                        newPosition
+                        if(paths.contains(newPosition)) then
+                            computeNewPositionRecur(paths(newPosition), 0,alreadyVisitedPositionUpdated)
+                        else
+                            if(newPosition<= 1) then
+                                1
+                            else
+                                newPosition
+        computeNewPositionRecur(currentPosition, nbCaseToMove, List.empty)
         }.ensuring(newPosition => newPosition>=1 && newPosition <=50)
