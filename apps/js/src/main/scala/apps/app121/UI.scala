@@ -68,7 +68,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
         else
             div(
                 cls := "game-container",
-                h1(s"$winner has won!🫡 You loose.😭"),
+                h1(s"$winner wins!🫡 You lose.😭"),
                 img(
                     cls := "win-image",
                     src:="/../../../../../static/loose.png"
