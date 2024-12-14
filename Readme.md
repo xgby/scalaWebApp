@@ -21,6 +21,8 @@ The game is played in turns:
     At the beginning of their turn, the current player must press the die button to move forward.
     At the end of their turn, they can choose to impose a penalty by clicking on one of the buttons representing each a pawn of one of the opponents or on the "NoOne" button to avoid penalizing anyone.
 
+![](apps/jvm/src/main/resources/www/static/app121.png)
+
 ## Original Proposal
 
 ### User stories
