@@ -17,6 +17,7 @@ object UI extends WSClientApp:
     def appId: String = "app121"
     def uiId: String = "html"
 
+    /* Initializes the client application instance. */
     def init(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.Element): ClientAppInstance =
         UIInstance(userId, sendMessage, target)
 
@@ -41,6 +42,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 )
             case Finished(winnerId) => end(winnerId == userId, winnerId)
     
+    /* Displays a list of players and their corresponding pawns. */
     def listPlayers(pawns: Map[UserId, Pawn]) =
         div(
             cls := "mapPlayers",
@@ -53,8 +55,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 )
         )
 
-
-    
+    /* Renders a message and image based on whether the current user wins or loses.*/
     def end(win: Boolean, winner: UserId): Frag =
         if win then 
             div(
@@ -75,6 +76,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
                 )
             )
 
+    /* Displays a game status message based on the current phase and active player.*/
     def gameMessage(phase: PhaseView, currentPlayer: UserId): Frag =
         div(
             cls := "game-message",
@@ -85,6 +87,7 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
 
         )
 
+    /* Renders a clickable dice or shows the last dice roll result, depending on the game phase.*/
     def dice(phase :PhaseView, lastDiceRoll: Int) =
         val phaseDice = phase == PhaseView.RollDice
         val phaseNumDice = phase == PhaseView.ChoosePenalty || phase == PhaseView.WaitingPenaltyChoice
@@ -101,6 +104,8 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
             )
         else frag()
 
+    /* Displays penalty options for the current player to select during the penalty phase.
+       Only the other players and "noOne" are showed.*/
     def renderPenalty(currentPlayer: UserId, pawns: Map[UserId, Pawn], show :Boolean) =
         if show then
             div(
@@ -124,12 +129,14 @@ class UIInstance(userId: UserId, sendMessage: ujson.Value => Unit, target: dom.E
             )
             else frag()
         
+    /* Shows the pawn of the current active player.*/
     def currentPlayerDisplay(currentPlayer: UserId, pawns: Map[UserId, Pawn]): Frag =
         div(
             cls := "current-player",
             s"Current Player: ${pawns(currentPlayer)}"
         )
 
+    /* Generates the game board with positions and pawns displayed in the grid.*/
     def board(positions: Map[UserId, Case], pawns: Map[UserId, Pawn]): Frag = {
         val casesPerRow = 10
 
