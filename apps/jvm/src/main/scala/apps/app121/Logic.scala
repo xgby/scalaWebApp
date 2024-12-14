@@ -106,7 +106,13 @@ class Logic extends StateMachine[Event, State, View]:
                 
             
 
+    /* 
+        Determine if a player has won the game (someone is on the case 50)
 
+        Return a option
+            Some if a winner is found
+            None is nobody won yet
+     */
     def getWinner(state: State): Option[UserId] = 
         state.positions.find((u, p) => p == 50) match
             case Some((u,p)) => Some(u)
@@ -114,9 +120,19 @@ class Logic extends StateMachine[Event, State, View]:
     
     /* 
         Compute the new position. 
-        The new position can't be the same as another player (We move one more until we get a valid position)
-        If we reach the position 1, we stop to move. If we go beyond the case 50, we go back the remaining number of move
-        If we enter into a cycle, we put the player to the highest case in the cycle + 1
+
+        Move rules:
+            The new position can't be the same as another player (We move one more until we get a valid position)
+            When we arrive on a hole or a ladder, we take it.
+            If we reach the position 1, we stop to move. If we go beyond the case 50, we go back the remaining number of move
+            If we enter into a cycle, we put the player to the highest case in the cycle + 1
+
+        Require:
+            the current position must be on the range [1:50]
+            The move must be in the possible range [-6:6]
+            
+        Return:
+            The new position for the position and the nb of move given in parameter
      */
     def computeNewPosition(currentPosition: Int, nbCaseToMove: Int, OtherPlayersPositions: Map[UserId, Case], paths:Map[Case, Case] ): Int =
         {
